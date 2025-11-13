@@ -1,0 +1,20 @@
+[project]
+name = "unload"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "arrow>=1.4.0",
+    "click>=8.3.0",
+    "funcy>=2.0",
+    "humanize>=4.14.0",
+    "pyudev>=0.24.4",
+    "rich>=14.2.0",
+]
+
+[project.scripts]
+unload = "unload.cli:main"
+
+[tool.uv]
+package = true
