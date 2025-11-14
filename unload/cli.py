@@ -11,9 +11,8 @@ from rich.text import Text
 
 AUDIO_SUFFIXES = [".wav", ".mp3"]
 MEDIA_DIRECTORY = "/run/media"
-DOWNLOAD_DIR = "~/tmp"
-KB = 2**10
-CHUNK_SIZE = 4 * KB
+DOWNLOAD_DIR = "~/Downloads/"
+CHUNK_SIZE = 4 * 2**10
 
 
 def media_devices():
