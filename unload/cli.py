@@ -16,6 +16,7 @@ CHUNK_SIZE = 4 * 2**10
 
 
 def media_devices():
+    """Return list of paths to mounted media"""
     user_media_dir = Path(MEDIA_DIRECTORY) / os.getlogin()
     return [Path(device) for device in user_media_dir.iterdir()]
 
@@ -168,10 +169,23 @@ def files():
 
 @main.command
 def download():
-    """List files"""
+    """Download files"""
     device = choose_device()
     files = device_audio_files(device)
     destination_dir = (
         Path(DOWNLOAD_DIR).expanduser().resolve() / f"{day_timestamp()}_{device.name}"
     )
     copy_multiple(files, destination_dir)
+
+
+@main.command
+def delete():
+    """Delete audio files"""
+    device = choose_device()
+    files = device_audio_files(device)
+    for file in files:
+        print(file)
+    if click.confirm(f"delete {len(files)} files?"):
+        for file in files:
+            os.remove(file)
+            print(f"deleted {file}")
