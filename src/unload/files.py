@@ -104,11 +104,10 @@ def copy_one(src_file, dest_dir):
         src_file.open("rb") as src_file_b,
         (dest_dir / src_file.name).open("wb") as dst_file_b,
     ):
-        with Progress() as progress:
-            task = progress.add_task(src_file.name, total=file_size)
-            while chunk := src_file_b.read(CHUNK_SIZE):
-                dst_file_b.write(chunk)
-                progress.advance(task, len(chunk))
+        task = progress.add_task(src_file.name, total=file_size)
+        while chunk := src_file_b.read(CHUNK_SIZE):
+            dst_file_b.write(chunk)
+            progress.advance(task, len(chunk))
 
 
 def copy_multiple(src_files, dest_dir):
