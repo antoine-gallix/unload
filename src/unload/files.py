@@ -4,9 +4,8 @@ from pathlib import Path
 import arrow
 from funcy import all_fn, complement
 from humanize import naturalsize
-from rich import print
+from loguru import logger
 from rich.progress import Progress
-from rich.text import Text
 
 MEDIA_DIRECTORY = "/run/media"
 AUDIO_SUFFIXES = [".wav", ".mp3"]
@@ -22,15 +21,15 @@ def media_devices():
 def choose_device():
     devices = media_devices()
     if len(devices) == 1:
-        print("only one mounted media device")
+        logger.info("only one mounted media device")
         return devices[0]
     else:
         raise RuntimeError
 
 
-def walk_files(path: Path):
+def walk_files(directory: Path):
     """Yield files recursively from a directory"""
-    for path, _, files in path.walk():
+    for path, _, files in directory.walk():
         for file in files:
             yield path / file
 
@@ -57,9 +56,9 @@ def device_audio_files(device):
 
     Ignore hidden files and dirs
     """
-    print(f"searching {device}")
-    print("ignoring hidden directories")
-    print(f"filtering files with extensions {AUDIO_SUFFIXES}")
+    logger.info(f"searching {device}")
+    logger.info("ignoring hidden directories")
+    logger.info(f"filtering files with extensions {AUDIO_SUFFIXES}")
     return list(
         filter(all_fn(complement(is_hidden), is_file_audio), walk_files(device))
     )
@@ -70,11 +69,11 @@ def day_timestamp():
 
 
 def style_dir(path):
-    return Text(str(path), style="green")
+    return f"<green>{path}</green>"
 
 
 def style_file(path):
-    return Text(str(path), style="blue")
+    return f"<blue>{path}</blue>"
 
 
 def style_path(path):
@@ -83,25 +82,18 @@ def style_path(path):
     elif path.is_dir():
         return style_dir(path)
     else:
-        return Text(str(path))
+        return str(path)
 
 
 def ensure_dir_exists(dir_path: Path):
-    print(f"ensure destination exists: {style_path(dir_path)}")
+    logger.opt(colors=True).info(f"ensure destination exists: {style_path(dir_path)}")
     dir_path.mkdir(parents=True, exist_ok=True)
 
 
 def copy_one(src_file, dest_dir):
     file_size = src_file.stat().st_size
-    print(
-        Text.assemble(
-            "copy ",
-            naturalsize(file_size),
-            ": ",
-            style_file(src_file),
-            " -> ",
-            style_dir(dest_dir),
-        )
+    logger.opt(colors=True).info(
+        f"copy {naturalsize(file_size)}: {style_file(src_file)} -> {style_dir(dest_dir)}"
     )
     ensure_dir_exists(dest_dir)
     with (
@@ -118,16 +110,9 @@ def copy_one(src_file, dest_dir):
 def copy_multiple(src_files, dest_dir):
     file_sizes = {src_file: src_file.stat().st_size for src_file in src_files}
     total_file_sizes = sum(file_sizes.values())
-    print(
-        Text.assemble(
-            "copy ",
-            str(len(file_sizes)),
-            " files to ",
-            style_dir(dest_dir),
-            " (",
-            naturalsize(total_file_sizes),
-            ")",
-        )
+    logger.opt(colors=True).info(
+        f"copy {len(file_sizes)} files to {style_dir(dest_dir)} "
+        f"({naturalsize(total_file_sizes)})"
     )
     ensure_dir_exists(dest_dir)
     with Progress() as progress:

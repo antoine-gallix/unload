@@ -9,6 +9,7 @@ dependencies = [
     "click>=8.3.0",
     "funcy>=2.0",
     "humanize>=4.14.0",
+    "loguru>=0.7.3",
     "pyudev>=0.24.4",
     "rich>=14.2.0",
 ]

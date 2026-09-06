@@ -1,7 +1,9 @@
 import os
+import sys
 from pathlib import Path
 
 import click
+from loguru import logger
 
 from unload.files import (
     choose_device,
@@ -14,14 +16,17 @@ from unload.files import (
 DOWNLOAD_DIR = "~/Downloads/"
 
 
-main = click.Group()
+@click.group()
+def main():
+    logger.remove()
+    logger.add(sys.stderr, format="<level>{message}</level>", level="INFO")
 
 
 @main.command
 def devices():
     """List mounted media devices"""
     for i, device in enumerate(media_devices()):
-        print(f"- {i}: {device.name}")
+        logger.info(f"- {i}: {device.name}")
 
 
 @main.command
@@ -29,7 +34,7 @@ def files():
     """List files"""
     device = choose_device()
     for file in device_audio_files(device):
-        print(file.relative_to(device))
+        logger.info(f"{file.relative_to(device)}")
 
 
 @main.command
@@ -49,8 +54,8 @@ def delete():
     device = choose_device()
     files = device_audio_files(device)
     for file in files:
-        print(file)
+        logger.info(f"{file}")
     if click.confirm(f"delete {len(files)} files?"):
         for file in files:
             os.remove(file)
-            print(f"deleted {file}")
+            logger.info(f"deleted {file}")
