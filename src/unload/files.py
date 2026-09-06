@@ -8,7 +8,7 @@ from loguru import logger
 from rich.progress import Progress
 
 MEDIA_DIRECTORY = "/run/media"
-AUDIO_SUFFIXES = [".wav", ".mp3"]
+AUDIO_SUFFIXES = [".wav", ".mp3"]  # lowercase
 CHUNK_SIZE = 4 * 2**10
 
 
@@ -48,7 +48,7 @@ def is_file_audio(path: Path):
     """Fine name matches audio suffixes"""
     if not path.is_file():
         raise TypeError
-    return path.suffix in AUDIO_SUFFIXES
+    return path.suffix.lower() in AUDIO_SUFFIXES
 
 
 def device_audio_files(device):
@@ -59,12 +59,10 @@ def device_audio_files(device):
     logger.info(f"searching {device}")
     logger.info("ignoring hidden directories")
     logger.info(f"filtering files with extensions {AUDIO_SUFFIXES}")
-    all_files = list(walk_files(device))
-    logger.debug(f"found {len(all_files)} files")
     audio_files = list(
         filter(all_fn(complement(is_hidden), is_file_audio), walk_files(device))
     )
-    logger.debug(f"found {len(all_files)} audio files")
+    logger.debug(f"{len(audio_files)} audio files")
     return audio_files
 
 
@@ -103,6 +101,7 @@ def copy_one(src_file, dest_dir):
     with (
         src_file.open("rb") as src_file_b,
         (dest_dir / src_file.name).open("wb") as dst_file_b,
+        Progress() as progress,
     ):
         task = progress.add_task(src_file.name, total=file_size)
         while chunk := src_file_b.read(CHUNK_SIZE):
