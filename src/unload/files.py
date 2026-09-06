@@ -59,9 +59,13 @@ def device_audio_files(device):
     logger.info(f"searching {device}")
     logger.info("ignoring hidden directories")
     logger.info(f"filtering files with extensions {AUDIO_SUFFIXES}")
-    return list(
+    all_files = list(walk_files(device))
+    logger.debug(f"found {len(all_files)} files")
+    audio_files = list(
         filter(all_fn(complement(is_hidden), is_file_audio), walk_files(device))
     )
+    logger.debug(f"found {len(all_files)} audio files")
+    return audio_files
 
 
 def day_timestamp():

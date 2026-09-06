@@ -17,9 +17,14 @@ DOWNLOAD_DIR = "~/Downloads/"
 
 
 @click.group()
-def main():
+@click.option("--debug", is_flag=True, help="Set logging level to debug")
+def main(debug):
     logger.remove()
-    logger.add(sys.stderr, format="<level>{message}</level>", level="INFO")
+    logger.add(
+        sys.stderr,
+        format="<level>{message}</level>",
+        level="DEBUG" if debug else "INFO",
+    )
 
 
 @main.command
