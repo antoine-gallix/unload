@@ -31,7 +31,7 @@ def main(debug):
 def devices():
     """List mounted media devices"""
     for i, device in enumerate(media_devices()):
-        logger.info(f"- {i}: {device.name}")
+        logger.info(f"{i}: {device.name}")
 
 
 @main.command
@@ -39,7 +39,7 @@ def files():
     """List files"""
     device = choose_device()
     for file in device_audio_files(device):
-        logger.info(f"{file.relative_to(device)}")
+        click.echo(file.relative_to(device))
 
 
 @main.command
